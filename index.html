@@ -10,18 +10,18 @@ canvas{display:block}
 button{margin-top:16px;font-size:18px;font-weight:700;padding:12px 34px;border:0;border-radius:999px;background:#ff7a1a;color:#fff}
 </style></head><body>
 <div id="hud"><span id="lv">第1关 · 小菜板</span><span id="left">还剩 0 个</span><span id="time">0.0s</span></div>
-<canvas id="c"></canvas><div id="tip">按住滑动切水果 · 切得越快，菜板升得越大</div>
+<canvas id="c"></canvas><div id="tip">限时切完才过关 · 剩余时间够多菜板才升级 · 越往后越难</div>
 <div id="panel"><div class="card"><h2 id="pt"></h2><p id="pp"></p><button id="next">下一关</button></div></div>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
-const FR=[['🍎','#e23b3b'],['🍊','#ff8c1a'],['🍋','#ffd21a'],['🍉','#2fae4e'],['🍇','#7b3fa0'],['🍓','#ff4d6d'],['🍍','#e8b400'],['🥝','#6abe30'],['🍑','#ffb08a'],['🍐','#a8d94e']];
+const FR=[['香蕉','🍌','#ffd21a'],['西瓜','🍉','#2fae4e'],['苹果','🍎','#e23b3b'],['青苹果','🍏','#7ac74f'],['橙子','🍊','#ff8c1a'],['葡萄','🍇','#7b3fa0'],['芒果','🥭','#ffb020'],['梨','🍐','#a8d94e'],['菠萝','🍍','#e8b400'],['木瓜','','#ff9e57'],['草莓','🍓','#ff4d6d'],['桃子','🍑','#ffb08a'],['油桃','','#ff8f6b'],['柠檬','🍋','#ffe135'],['青柠','🍋‍🟩','#8fd14f'],['哈密瓜','🍈','#cfe08a'],['李子','','#8e44ad'],['椰子','🥥','#8b5a2b'],['牛油果','🥑','#4e9b47'],['樱桃','🍒','#c0392b'],['蓝莓','🫐','#3b4a9b'],['猕猴桃','🥝','#6abe30'],['柿子','','#ff7f2a'],['杏','','#ffb347'],['无花果','','#6c3483'],['枣','','#7b241c'],['榴莲','','#b7a642'],['山竹','','#5b2c6f'],['红毛丹','','#e74c3c'],['荔枝','','#ff6b81'],['龙眼','','#c9a86a'],['火龙果','','#ff2e88'],['百香果','','#7d3c98'],['番石榴','','#a9dfbf'],['柚子','','#f9e79f'],['葡萄柚','','#f5b041'],['橘子','🍊','#ffa726'],['金橘','','#ffb300'],['石榴','','#c0392b'],['杨梅','','#922b21'],['枇杷','','#f5c542'],['桑葚','','#4a235a'],['覆盆子','','#e91e63'],['黑莓','','#2c3e50'],['蔓越莓','','#b03a2e'],['杨桃','','#f4d03f'],['罗望子','','#935116'],['菠萝蜜','','#d4ac0d'],['面包果','','#82e0aa'],['释迦','','#58d68d'],['番荔枝','','#abebc6'],['人参果','','#f9e79f'],['雪莲果','','#d5c6a1'],['莲雾','','#ec7063'],['青梅','','#a9dfbf'],['山楂','','#cb4335'],['海棠果','','#e74c3c'],['沙棘','','#ff8c00'],['黑加仑','','#1b2631'],['红加仑','','#e74c3c'],['醋栗','','#aed581'],['接骨木果','','#283747'],['刺梨','','#f7dc6f'],['火参果','','#f39c12'],['蛋黄果','','#f1c40f'],['神秘果','','#e74c3c']];
 const BOARDS=[['小菜板',.62,.5],['中菜板',.74,.58],['大菜板',.84,.66],['特大菜板',.92,.74],['巨无霸菜板',.97,.82]];
-let level=1,board=0,fruits=[],halves=[],parts=[],start=0,playing=false,px=-99,py=-99,down=false,trail=[],total=0;
+let level=1,board=0,fruits=[],halves=[],parts=[],start=0,playing=false,px=-99,py=-99,down=false,trail=[],total=0,limit=0;
 function boardRect(){const b=BOARDS[board];const w=W*b[1],h=H*b[2];return{x:(W-w)/2,y:H*.16,w,h}}
-function setup(){fruits=[];halves=[];parts=[];const r=boardRect();const n=Math.min(4+level*2,16);total=n;
- for(let i=0;i<n;i++){let f,tries=0;do{const t=FR[Math.floor(Math.random()*FR.length)];const rad=26+Math.random()*16;
- f={e:t[0],c:t[1],r:rad,x:r.x+rad+8+Math.random()*(r.w-2*rad-16),y:r.y+rad+8+Math.random()*(r.h-2*rad-16),cut:false};tries++}
+function setup(){fruits=[];halves=[];parts=[];const r=boardRect();const n=Math.min(6+(level-1)*2,20);total=n;limit=Math.round(n*Math.max(.75,2.2-(level-1)*.18)*10)/10;
+ for(let i=0;i<n;i++){let f,tries=0;do{const t=FR[Math.floor(Math.random()*FR.length)];const rad=Math.max(19,30-(level-1)*1.2)+Math.random()*10;
+ f={n:t[0],e:t[1],c:t[2],r:rad,x:r.x+rad+8+Math.random()*(r.w-2*rad-16),y:r.y+rad+8+Math.random()*(r.h-2*rad-16),cut:false};tries++}
  while(tries<60&&fruits.some(o=>Math.hypot(o.x-f.x,o.y-f.y)<o.r+f.r+6));fruits.push(f)}
  start=performance.now();playing=true;upd()}
 function upd(){document.getElementById('lv').textContent='第'+level+'关 · '+BOARDS[board][0];
@@ -29,7 +29,7 @@ function upd(){document.getElementById('lv').textContent='第'+level+'关 · '+B
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy||1;let t=((px-x1)*dx+(py-y1)*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(x1+t*dx),py-(y1+t*dy))}
 let AC;function snd(f){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*.4,AC.currentTime+.12);g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.14);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.15)}catch(e){}}
 function cut(f){f.cut=true;snd(900+Math.random()*500);if(navigator.vibrate)navigator.vibrate(25);
- for(const s of[-1,1])halves.push({e:f.e,x:f.x,y:f.y,r:f.r,vx:s*(1.5+Math.random()*2),vy:-2-Math.random()*2,rot:0,vr:s*.08,s});
+ for(const s of[-1,1])halves.push({n:f.n,e:f.e,c:f.c,x:f.x,y:f.y,r:f.r,vx:s*(1.5+Math.random()*2),vy:-2-Math.random()*2,rot:0,vr:s*.08,s});
  for(let i=0;i<16;i++)parts.push({x:f.x,y:f.y,c:f.c,vx:(Math.random()-.5)*7,vy:(Math.random()-.7)*7,l:1});
  upd();if(fruits.every(o=>o.cut))finish()}
 function finish(){playing=false;const t=(performance.now()-start)/1000;const per=t/total;let msg,up=0;
@@ -38,27 +38,30 @@ function finish(){playing=false;const t=(performance.now()-start)/1000;const per
  document.getElementById('pt').textContent='第'+level+'关切完啦！';
  document.getElementById('pp').innerHTML=total+' 个水果用时 <b>'+t.toFixed(1)+' 秒</b>，平均每个 '+per.toFixed(1)+' 秒<br>'+msg+'<br>'+BOARDS[old][0]+' → <b>'+BOARDS[board][0]+'</b>';
  document.getElementById('panel').style.display='flex';snd(660);setTimeout(()=>snd(990),150)}
-document.getElementById('next').onclick=()=>{document.getElementById('panel').style.display='none';level++;setup()};
+document.getElementById('next').onclick=()=>{document.getElementById('panel').style.display='none';if(document.getElementById('next').textContent==='下一关')level++;setup()};
 function pos(e){const t=e.touches?e.touches[0]:e;return[t.clientX,t.clientY]}
 function move(e){const[nx,ny]=pos(e);if(down&&playing){for(const f of fruits)if(!f.cut&&segDist(f.x,f.y,px,py,nx,ny)<f.r*.92)cut(f);
  trail.push([nx,ny]);if(trail.length>14)trail.shift()}px=nx;py=ny}
 cv.addEventListener('mousedown',e=>{down=true;trail=[];move(e)});addEventListener('mousemove',move);addEventListener('mouseup',()=>{down=false;trail=[]});
 cv.addEventListener('touchstart',e=>{down=true;trail=[];move(e);e.preventDefault()},{passive:false});
 cv.addEventListener('touchmove',e=>{move(e);e.preventDefault()},{passive:false});addEventListener('touchend',()=>{down=false;trail=[]});
+function drawFruit(o,x0,y0){if(o.e){x.font=o.r*1.7+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(o.e,x0,y0+2)}
+else{x.fillStyle=o.c;x.beginPath();x.arc(x0,y0,o.r*.92,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.stroke();
+x.fillStyle='#fff';x.font='bold '+Math.max(13,o.r*.52)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;x.fillText(o.n,x0,y0);x.shadowBlur=0}}
 function draw(){x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4a2c18');g.addColorStop(1,'#241309');x.fillStyle=g;x.fillRect(0,0,W,H);
  const r=boardRect();x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=24;x.shadowOffsetY=10;
  x.fillStyle='#d9a05b';x.beginPath();x.roundRect(r.x,r.y,r.w,r.h,26);x.fill();x.restore();
  x.strokeStyle='rgba(140,90,40,.35)';x.lineWidth=3;for(let i=1;i<6;i++){x.beginPath();x.moveTo(r.x+10,r.y+r.h*i/6);x.lineTo(r.x+r.w-10,r.y+r.h*i/6);x.stroke()}
  x.fillStyle='rgba(120,72,30,.8)';x.beginPath();x.arc(r.x+r.w-26,r.y+24,9,0,7);x.fill();
  for(const f of fruits)if(!f.cut){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=5;
-  x.font=f.r*1.7+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(f.e,f.x,f.y+2);x.restore()}
+  drawFruit(f,f.x,f.y);x.restore()}
  halves=halves.filter(h=>h.y<H+80);for(const h of halves){h.x+=h.vx;h.y+=h.vy;h.vy+=.35;h.rot+=h.vr;
   x.save();x.translate(h.x,h.y);x.rotate(h.rot);x.beginPath();x.rect(h.s<0?-h.r:0,-h.r,h.r,h.r*2);x.clip();
-  x.font=h.r*1.7+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(h.e,0,2);x.restore()}
+  drawFruit(h,0,0);x.restore()}
  parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.03;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,4,0,7);x.fill()}x.globalAlpha=1;
  if(trail.length>1){x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(trail[0][0],trail[0][1]);for(const p of trail)x.lineTo(p[0],p[1]);x.stroke()}
  if(px>0){x.save();x.translate(px,py);x.rotate(down?-.5:-.25);x.font='44px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🔪',14,-14);x.restore()}
- if(playing)document.getElementById('time').textContent=((performance.now()-start)/1000).toFixed(1)+'s';
+ if(playing){const remain=limit-(performance.now()-start)/1000;const el=document.getElementById('time');el.textContent='剩 '+Math.max(0,remain).toFixed(1)+'s';el.style.color=remain<limit*.25?'#ff5a5a':'#fff';if(remain<=0)timeout()}
  requestAnimationFrame(draw)}
 setup();draw();
 </script></body></html>
